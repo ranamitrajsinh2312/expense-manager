@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  userId        Int      @id @default(autoincrement())
+  userName      String   @db.VarChar(250)
+  emailAddress  String   @unique @db.VarChar(500)
+  password      String   @db.VarChar(255)
+  mobileNo      String   @db.VarChar(50)
+  profileImage  String?  @db.VarChar(500)
+  created       DateTime @default(now())
+  modified      DateTime @updatedAt
+
+  peoples    People[]
+  categories Category[]
+  projects   Project[]
+  expenses   Expense[]
+  incomes    Income[]
+}
+
+model People {
+  peopleId    Int      @id @default(autoincrement())
+  peopleCode  String?  @db.VarChar(50)
+  password    String   @db.VarChar(255)
+  peopleName  String   @db.VarChar(250)
+  email       String   @db.VarChar(150)
+  mobileNo    String   @db.VarChar(50)
+  description String?  @db.VarChar(500)
+  isActive    Boolean  @default(true)
+  created     DateTime @default(now())
+  modified    DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [userId])
+
+  expenses Expense[]
+  incomes  Income[]
+}
+
+model Category {
+  categoryId   Int      @id @default(autoincrement())
+  categoryName String   @db.VarChar(250)
+  logoPath     String?  @db.VarChar(250)
+  isExpense    Boolean
+  isIncome     Boolean
+  isActive     Boolean  @default(true)
+  description  String?  @db.VarChar(500)
+  sequence     Decimal?
+  created      DateTime @default(now())
+  modified     DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [userId])
+
+  subCategories SubCategory[]
+  expenses      Expense[]
+  incomes       Income[]
+}
+
+model SubCategory {
+  subCategoryId   Int      @id @default(autoincrement())
+  subCategoryName String   @db.VarChar(250)
+  logoPath        String?  @db.VarChar(250)
+  isExpense       Boolean
+  isIncome        Boolean
+  isActive        Boolean  @default(true)
+  description     String?  @db.VarChar(500)
+  sequence        Decimal?
+  created         DateTime @default(now())
+  modified        DateTime @updatedAt
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [categoryId])
+
+  expenses Expense[]
+  incomes  Income[]
+}
+
+model Project {
+  projectId        Int      @id @default(autoincrement())
+  projectName      String   @db.VarChar(250)
+  projectLogo      String?  @db.VarChar(250)
+  projectStartDate DateTime?
+  projectEndDate   DateTime?
+  projectDetail    String?  @db.VarChar(500)
+  description      String?  @db.VarChar(500)
+  isActive         Boolean  @default(true)
+  created          DateTime @default(now())
+  modified         DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [userId])
+
+  expenses Expense[]
+  incomes  Income[]
+}
+
+model Expense {
+  expenseId      Int      @id @default(autoincrement())
+  expenseDate    DateTime
+  amount         Decimal
+  expenseDetail  String?  @db.VarChar(500)
+  attachmentPath String?  @db.VarChar(250)
+  description    String?  @db.VarChar(500)
+  created        DateTime @default(now())
+  modified       DateTime @updatedAt
+
+  peopleId Int
+  people   People @relation(fields: [peopleId], references: [peopleId])
+
+  categoryId    Int?
+  category      Category? @relation(fields: [categoryId], references: [categoryId])
+
+  subCategoryId Int?
+  subCategory   SubCategory? @relation(fields: [subCategoryId], references: [subCategoryId])
+
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [projectId])
+
+  userId Int
+  user   User @relation(fields: [userId], references: [userId])
+}
+
+model Income {
+  incomeId      Int      @id @default(autoincrement())
+  incomeDate    DateTime
+  amount        Decimal
+  incomeDetail  String?  @db.VarChar(500)
+  attachmentPath String? @db.VarChar(250)
+  description   String?  @db.VarChar(500)
+  created       DateTime @default(now())
+  modified      DateTime @updatedAt
+
+  peopleId Int
+  people   People @relation(fields: [peopleId], references: [peopleId])
+
+  categoryId    Int?
+  category      Category? @relation(fields: [categoryId], references: [categoryId])
+
+  subCategoryId Int?
+  subCategory   SubCategory? @relation(fields: [subCategoryId], references: [subCategoryId])
+
+  projectId Int?
+  project   Project? @relation(fields: [projectId], references: [projectId])
+
+  userId Int
+  user   User @relation(fields: [userId], references: [userId])
+}
